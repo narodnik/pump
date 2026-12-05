@@ -238,6 +238,29 @@ def is_date_offset(arg):
     except ValueError:
         return False
 
+def add_custom():
+    name = input("Name> ")
+    fat = get_float("Fat> ")
+    carb = get_float("Carb> ")
+    protein = get_float("Protein> ")
+    append_data({
+        "food": name,
+        "amount": 100,
+        "fat": fat,
+        "carb": carb,
+        "protein": protein,
+    })
+
+def get_float(prompt):
+    while True:
+        value = input(prompt)
+        try:
+            value = float(value)
+        except ValueError:
+            print("Invalid input. Retry again.")
+            continue
+        return value
+
 def add_food_command(command, datestr):
     if (food := select_food(command)) is None:
         return
@@ -275,6 +298,14 @@ def main(argv):
             current_data = load_today_data()
             current_data.pop()
             save_today_data(current_data)
+            datestr = today_datestr()
+            show_summary(datestr)
+        elif command == "custom":
+            try:
+                add_custom()
+            except KeyboardInterrupt:
+                print()
+                print("Cancelled.")
             datestr = today_datestr()
             show_summary(datestr)
         else:
