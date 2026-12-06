@@ -238,7 +238,7 @@ def is_date_offset(arg):
     except ValueError:
         return False
 
-def add_custom():
+def add_custom(datestr=None):
     name = input("Name> ")
     fat = get_float("Fat> ")
     carb = get_float("Carb> ")
@@ -249,7 +249,7 @@ def add_custom():
         "fat": fat,
         "carb": carb,
         "protein": protein,
-    })
+    }, datestr)
 
 def get_float(prompt):
     while True:
@@ -271,6 +271,14 @@ def add_food_command(command, datestr):
         print("Cancelled.")
         return
     add_food(food, amount, None, datestr)
+    show_summary(datestr)
+
+def add_custom_command(datestr):
+    try:
+        add_custom(datestr)
+    except KeyboardInterrupt:
+        print()
+        print("Cancelled.")
     show_summary(datestr)
 
 def main(argv):
@@ -301,13 +309,7 @@ def main(argv):
             datestr = today_datestr()
             show_summary(datestr)
         elif command == "custom":
-            try:
-                add_custom()
-            except KeyboardInterrupt:
-                print()
-                print("Cancelled.")
-            datestr = today_datestr()
-            show_summary(datestr)
+            add_custom_command(today_datestr())
         else:
             add_food_command(command, today_datestr())
     elif len(argv) == 3:
@@ -321,10 +323,16 @@ def main(argv):
                 os.system(f"nvim {filename}")
         elif is_date_offset(command):
             datestr = resolve_datestr(command)
-            add_food_command(argv[2], datestr)
+            if argv[2] == "custom":
+                add_custom_command(datestr)
+            else:
+                add_food_command(argv[2], datestr)
         elif is_date_offset(argv[2]):
             datestr = resolve_datestr(argv[2])
-            add_food_command(command, datestr)
+            if command == "custom":
+                add_custom_command(datestr)
+            else:
+                add_food_command(command, datestr)
         else:
             print("Invalid arguments.")
             return -1
